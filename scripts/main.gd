@@ -139,9 +139,9 @@ func _create_player() -> void:
 
 
 func _fit_character_model(character_visual: Node3D) -> void:
-	# Automatically size the imported model to a human height and place its feet on the ground.
+	# Calculate bounds using local transforms only; imported GLB nodes may not have entered the tree yet.
 	var mesh_bounds: Array[AABB] = []
-	_collect_character_bounds(character_visual, character_visual, mesh_bounds)
+	_collect_character_bounds(character_visual, Transform3D.IDENTITY, mesh_bounds)
 	if mesh_bounds.is_empty():
 		push_warning("CERO GLB loaded, but no MeshInstance3D was found inside it.")
 		return
@@ -160,13 +160,16 @@ func _fit_character_model(character_visual: Node3D) -> void:
 	print("CERO human model fitted. Height: ", combined.size.y, " Scale: ", fit_scale)
 
 
-func _collect_character_bounds(node: Node, visual_root: Node3D, results: Array[AABB]) -> void:
+func _collect_character_bounds(node: Node, parent_transform: Transform3D, results: Array[AABB]) -> void:
+	var current_transform := parent_transform
+	if node is Node3D:
+		current_transform = parent_transform * (node as Node3D).transform
 	if node is MeshInstance3D:
 		var mesh_node := node as MeshInstance3D
-		var to_visual := visual_root.global_transform.affine_inverse() * mesh_node.global_transform
-		results.append(mesh_node.get_aabb() * to_visual)
+		results.append(mesh_node.get_aabb() * current_transform)
 	for child in node.get_children():
-		_collect_character_bounds(child, visual_root, results)
+		_collect_character_bounds(child, current_transform, results)
+
 
 func _add_character_capsule(parent: Node3D, node_name: String, local_position: Vector3, dimensions: Vector3, material: Material) -> void:
 	var part := MeshInstance3D.new()
