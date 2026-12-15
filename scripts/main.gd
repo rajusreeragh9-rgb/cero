@@ -96,70 +96,43 @@ func _add_box(node_name: String, box_size: Vector3, world_position: Vector3, col
 func _create_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0.0, 1.0, 5.0)
+	player.position = Vector3(0.0, 0.08, 5.0)
 	player.set_script(PLAYER_SCRIPT)
 
-	var dark_cloth := StandardMaterial3D.new()
-	dark_cloth.albedo_color = Color(0.075, 0.105, 0.14)
-	dark_cloth.roughness = 0.82
-	var pants_material := StandardMaterial3D.new()
-	pants_material.albedo_color = Color(0.045, 0.055, 0.065)
-	pants_material.roughness = 0.9
-	var skin_material := StandardMaterial3D.new()
-	skin_material.albedo_color = Color(0.48, 0.31, 0.22)
-	skin_material.roughness = 0.78
-
-	var hair_material := StandardMaterial3D.new()
-	hair_material.albedo_color = Color(0.025, 0.022, 0.02)
-	hair_material.roughness = 0.92
-	var beard_material := StandardMaterial3D.new()
-	beard_material.albedo_color = Color(0.045, 0.035, 0.03)
-	beard_material.roughness = 0.95
-	var eye_material := StandardMaterial3D.new()
-	eye_material.albedo_color = Color(0.035, 0.025, 0.02)
-	var shoe_material := StandardMaterial3D.new()
-	shoe_material.albedo_color = Color(0.018, 0.02, 0.024)
-	shoe_material.roughness = 0.95
-
-	# Normal human outfit: black shirt, dark trousers and black shoes.
-	_add_character_capsule(player, "BodyMesh", Vector3(0.0, 1.12, 0.0), Vector3(0.30, 0.72, 0.30), dark_cloth)
-	_add_character_capsule(player, "Neck", Vector3(0.0, 1.48, 0.0), Vector3(0.105, 0.18, 0.105), skin_material)
-	_add_character_sphere(player, "Head", Vector3(0.0, 1.72, 0.0), Vector3(0.23, 0.25, 0.23), skin_material)
-	_add_character_sphere(player, "Hair", Vector3(0.0, 1.91, 0.015), Vector3(0.235, 0.14, 0.235), hair_material)
-	_add_character_sphere(player, "FrontHair", Vector3(0.0, 1.86, -0.155), Vector3(0.19, 0.075, 0.105), hair_material)
-	_add_character_sphere(player, "Beard", Vector3(0.0, 1.57, -0.155), Vector3(0.16, 0.095, 0.105), beard_material)
-	_add_character_sphere(player, "LeftEye", Vector3(-0.082, 1.75, -0.205), Vector3(0.027, 0.027, 0.018), eye_material)
-	_add_character_sphere(player, "RightEye", Vector3(0.082, 1.75, -0.205), Vector3(0.027, 0.027, 0.018), eye_material)
-	_add_character_sphere(player, "Nose", Vector3(0.0, 1.69, -0.235), Vector3(0.035, 0.045, 0.04), skin_material)
-	_add_character_sphere(player, "LeftEar", Vector3(-0.225, 1.71, 0.0), Vector3(0.045, 0.07, 0.045), skin_material)
-	_add_character_sphere(player, "RightEar", Vector3(0.225, 1.71, 0.0), Vector3(0.045, 0.07, 0.045), skin_material)
-	_add_character_capsule(player, "LeftArm", Vector3(-0.34, 1.12, 0.0), Vector3(0.15, 0.52, 0.15), dark_cloth)
-	_add_character_capsule(player, "RightArm", Vector3(0.34, 1.12, 0.0), Vector3(0.15, 0.52, 0.15), dark_cloth)
-	_add_character_sphere(player, "LeftHand", Vector3(-0.34, 0.82, 0.0), Vector3(0.105, 0.11, 0.105), skin_material)
-	_add_character_sphere(player, "RightHand", Vector3(0.34, 0.82, 0.0), Vector3(0.105, 0.11, 0.105), skin_material)
-	_add_character_capsule(player, "LeftLeg", Vector3(-0.14, 0.48, 0.0), Vector3(0.17, 0.55, 0.17), pants_material)
-	_add_character_capsule(player, "RightLeg", Vector3(0.14, 0.48, 0.0), Vector3(0.17, 0.55, 0.17), pants_material)
-	_add_character_box(player, "LeftShoe", Vector3(0.22, 0.13, 0.34), Vector3(-0.14, 0.12, -0.07), shoe_material)
-	_add_character_box(player, "RightShoe", Vector3(0.22, 0.13, 0.34), Vector3(0.14, 0.12, -0.07), shoe_material)
+	# Load the rigged human model from the GLB asset.
+	var character_scene := load("res://assets/cero_human.glb") as PackedScene
+	if character_scene != null:
+		var character_visual := character_scene.instantiate() as Node3D
+		if character_visual != null:
+			character_visual.name = "CharacterVisual"
+			character_visual.position = Vector3.ZERO
+			character_visual.scale = Vector3.ONE
+			player.add_child(character_visual)
+		else:
+			push_error("CERO human GLB root is not a Node3D.")
+	else:
+		push_error("Could not load res://assets/cero_human.glb")
 
 	var collision := CollisionShape3D.new()
+	collision.name = "CollisionShape3D"
 	var capsule_shape := CapsuleShape3D.new()
-	capsule_shape.radius = 0.36
-	capsule_shape.height = 1.8
+	capsule_shape.radius = 0.34
+	capsule_shape.height = 1.82
 	collision.shape = capsule_shape
-	collision.position.y = 0.9
+	collision.position.y = 0.91
 	player.add_child(collision)
 
 	var pivot := Node3D.new()
 	pivot.name = "CameraPivot"
-	pivot.position.y = 1.45
+	pivot.position.y = 1.48
 	player.add_child(pivot)
 
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
-	camera.position = Vector3(0.0, 2.0, 6.5)
-	camera.rotation_degrees.x = -12.0
+	camera.position = Vector3(0.0, 0.55, 4.6)
+	camera.rotation_degrees.x = -8.0
 	camera.current = true
+	camera.fov = 68.0
 	pivot.add_child(camera)
 	add_child(player)
 
