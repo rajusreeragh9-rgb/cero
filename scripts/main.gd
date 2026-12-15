@@ -99,18 +99,22 @@ func _create_player() -> void:
 	player.position = Vector3(0.0, 1.0, 5.0)
 	player.set_script(PLAYER_SCRIPT)
 
-	var body_mesh := MeshInstance3D.new()
-	body_mesh.name = "BodyMesh"
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.36
-	capsule.height = 1.8
-	body_mesh.mesh = capsule
-	body_mesh.position.y = 0.9
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.12, 0.16, 0.20)
-	body_material.roughness = 0.72
-	body_mesh.material_override = body_material
-	player.add_child(body_mesh)
+	var dark_cloth := StandardMaterial3D.new()
+	dark_cloth.albedo_color = Color(0.075, 0.105, 0.14)
+	dark_cloth.roughness = 0.82
+	var pants_material := StandardMaterial3D.new()
+	pants_material.albedo_color = Color(0.045, 0.055, 0.065)
+	pants_material.roughness = 0.9
+	var skin_material := StandardMaterial3D.new()
+	skin_material.albedo_color = Color(0.48, 0.31, 0.22)
+	skin_material.roughness = 0.78
+
+	_add_character_capsule(player, "BodyMesh", Vector3(0.0, 1.12, 0.0), Vector3(0.48, 0.72, 0.30), dark_cloth)
+	_add_character_sphere(player, "Head", Vector3(0.0, 1.72, 0.0), Vector3(0.23, 0.25, 0.23), skin_material)
+	_add_character_capsule(player, "LeftArm", Vector3(-0.34, 1.12, 0.0), Vector3(0.15, 0.52, 0.15), dark_cloth)
+	_add_character_capsule(player, "RightArm", Vector3(0.34, 1.12, 0.0), Vector3(0.15, 0.52, 0.15), dark_cloth)
+	_add_character_capsule(player, "LeftLeg", Vector3(-0.14, 0.48, 0.0), Vector3(0.17, 0.55, 0.17), pants_material)
+	_add_character_capsule(player, "RightLeg", Vector3(0.14, 0.48, 0.0), Vector3(0.17, 0.55, 0.17), pants_material)
 
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
@@ -132,6 +136,30 @@ func _create_player() -> void:
 	camera.current = true
 	pivot.add_child(camera)
 	add_child(player)
+
+
+func _add_character_capsule(parent: Node3D, node_name: String, local_position: Vector3, dimensions: Vector3, material: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.name = node_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = dimensions.x
+	mesh.height = dimensions.y
+	part.mesh = mesh
+	part.position = local_position
+	part.material_override = material
+	parent.add_child(part)
+
+
+func _add_character_sphere(parent: Node3D, node_name: String, local_position: Vector3, dimensions: Vector3, material: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.name = node_name
+	var mesh := SphereMesh.new()
+	mesh.radius = dimensions.x
+	mesh.height = dimensions.y * 2.0
+	part.mesh = mesh
+	part.position = local_position
+	part.material_override = material
+	parent.add_child(part)
 
 func _create_hud() -> void:
 	var layer := CanvasLayer.new()
