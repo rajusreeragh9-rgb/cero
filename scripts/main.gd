@@ -109,7 +109,7 @@ func _create_player() -> void:
 	skin_material.albedo_color = Color(0.48, 0.31, 0.22)
 	skin_material.roughness = 0.78
 
-	_add_character_capsule(player, "BodyMesh", Vector3(0.0, 1.12, 0.0), Vector3(0.48, 0.72, 0.30), dark_cloth)
+	_add_character_capsule(player, "BodyMesh", Vector3(0.0, 1.12, 0.0), Vector3(0.30, 0.72, 0.30), dark_cloth)
 	_add_character_sphere(player, "Head", Vector3(0.0, 1.72, 0.0), Vector3(0.23, 0.25, 0.23), skin_material)
 	_add_character_capsule(player, "LeftArm", Vector3(-0.34, 1.12, 0.0), Vector3(0.15, 0.52, 0.15), dark_cloth)
 	_add_character_capsule(player, "RightArm", Vector3(0.34, 1.12, 0.0), Vector3(0.15, 0.52, 0.15), dark_cloth)
