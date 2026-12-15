@@ -105,9 +105,8 @@ func _create_player() -> void:
 		var character_visual := character_scene.instantiate() as Node3D
 		if character_visual != null:
 			character_visual.name = "CharacterVisual"
-			character_visual.position = Vector3.ZERO
-			character_visual.scale = Vector3.ONE
 			player.add_child(character_visual)
+			_fit_character_model(character_visual)
 		else:
 			push_error("CERO human GLB root is not a Node3D.")
 	else:
@@ -136,6 +135,37 @@ func _create_player() -> void:
 	pivot.add_child(camera)
 	add_child(player)
 
+
+
+func _fit_character_model(character_visual: Node3D) -> void:
+	# Automatically size the imported model to a human height and place its feet on the ground.
+	var mesh_bounds: Array[AABB] = []
+	_collect_character_bounds(character_visual, character_visual, mesh_bounds)
+	if mesh_bounds.is_empty():
+		push_warning("CERO GLB loaded, but no MeshInstance3D was found inside it.")
+		return
+
+	var combined := mesh_bounds[0]
+	for i in range(1, mesh_bounds.size()):
+		combined = combined.merge(mesh_bounds[i])
+
+	if combined.size.y <= 0.001:
+		push_warning("CERO GLB has invalid model bounds.")
+		return
+
+	var fit_scale := 1.72 / combined.size.y
+	character_visual.scale = Vector3.ONE * fit_scale
+	character_visual.position.y = -combined.position.y * fit_scale
+	print("CERO human model fitted. Height: ", combined.size.y, " Scale: ", fit_scale)
+
+
+func _collect_character_bounds(node: Node, visual_root: Node3D, results: Array[AABB]) -> void:
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		var to_visual := visual_root.global_transform.affine_inverse() * mesh_node.global_transform
+		results.append(mesh_node.get_aabb() * to_visual)
+	for child in node.get_children():
+		_collect_character_bounds(child, visual_root, results)
 
 func _add_character_capsule(parent: Node3D, node_name: String, local_position: Vector3, dimensions: Vector3, material: Material) -> void:
 	var part := MeshInstance3D.new()
