@@ -13,8 +13,8 @@ const CAMERA_ZOOM_STEP := 0.45
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var animation_player: AnimationPlayer
-var animation_names: Array[StringName] = []
-var current_animation: StringName = &""
+var animation_names: PackedStringArray = PackedStringArray()
+var current_animation: String = ""
 var was_on_floor := true
 
 func _ready() -> void:
@@ -86,6 +86,6 @@ func _play_matching_animation(keywords: Array[String]) -> void:
 		for animation_name in animation_names:
 			if String(animation_name).to_lower().contains(keyword):
 				if current_animation != animation_name:
-					animation_player.play(animation_name)
+					animation_player.play(StringName(animation_name))
 					current_animation = animation_name
 				return
