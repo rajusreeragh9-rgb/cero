@@ -98,6 +98,8 @@ func _create_player() -> void:
 	player.name = "Player"
 	player.position = Vector3(0.0, 0.08, 5.0)
 	player.set_script(PLAYER_SCRIPT)
+	# Add the player to the active scene before reading imported model global transforms.
+	add_child(player)
 
 	# Load the rigged human model from the GLB asset.
 	var character_scene := load("res://assets/cero_human.glb") as PackedScene
@@ -133,7 +135,6 @@ func _create_player() -> void:
 	camera.current = true
 	camera.fov = 68.0
 	pivot.add_child(camera)
-	add_child(player)
 
 
 
