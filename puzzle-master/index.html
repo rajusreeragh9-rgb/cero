@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101322">
+<title>Puzzle Master</title>
+<style>
+:root{color-scheme:dark;--bg:#101322;--panel:#1a2034;--muted:#a8b0c8;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#29365b 0,#101322 55%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;display:flex;justify-content:center;padding:22px 12px}
+.app{width:min(100%,460px)}header{text-align:center;margin:4px 0 18px}h1{font-size:clamp(28px,8vw,40px);letter-spacing:2px;margin:0;font-weight:900;background:linear-gradient(90deg,#70e1f5,#ffd166);color:transparent;background-clip:text}header p{color:var(--muted);margin:4px 0;font-size:13px;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.stat{background:#1a2034dd;border:1px solid #ffffff16;border-radius:14px;padding:10px 6px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px}.stat strong{font-size:22px}
+.goal{height:8px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:0 2px 16px}.bar{height:100%;width:0;background:linear-gradient(90deg,#70e1f5,#ffd166);transition:width .25s}
+.board-wrap{background:#1a2034;border:1px solid #ffffff20;border-radius:19px;padding:9px;box-shadow:0 18px 50px #0006}.board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;touch-action:manipulation}.tile{border:0;border-radius:10px;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(20px,6vw,29px);background:#ffffff0d;box-shadow:inset 0 -3px #0002;cursor:pointer;transition:transform .12s,filter .12s;padding:0}.tile:active{transform:scale(.9)}.tile.selected{outline:3px solid white;transform:scale(.91);filter:brightness(1.25)}.tile.empty{visibility:hidden}
+.controls{display:flex;gap:10px;margin-top:14px}.btn{flex:1;border:0;border-radius:13px;padding:13px;background:#2a3657;color:white;font-weight:750;font-size:14px}.btn.primary{background:linear-gradient(100deg,#2879d8,#7356d9)}.message{text-align:center;color:var(--muted);font-size:13px;min-height:22px;margin:12px 0 0}.help{text-align:center;color:#8993af;font-size:11px;margin:15px 10px 0;line-height:1.5}
+.overlay{position:fixed;inset:0;background:#070a13dd;display:none;place-items:center;padding:20px}.modal{width:min(100%,340px);background:#202943;border:1px solid #ffffff2a;border-radius:20px;padding:25px;text-align:center}.modal h2{margin:0 0 8px;font-size:28px}.modal p{color:var(--muted)}.modal .btn{width:100%;margin-top:10px}
+@media(max-width:360px){.board{gap:3px}.tile{border-radius:7px}.board-wrap{padding:7px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>PUZZLE MASTER</h1><p>MATCH • SCORE • LEVEL UP</p></header>
+<section class="stats">
+<div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+<div class="stat"><small>MOVES LEFT</small><strong id="moves">25</strong></div>
+<div class="stat"><small>TARGET</small><strong id="target">800</strong></div>
+</section>
+<div class="goal"><div class="bar" id="bar"></div></div>
+<div class="board-wrap"><div class="board" id="board" aria-label="Puzzle board"></div></div>
+<div class="controls"><button class="btn" id="restart">↻ Restart</button><button class="btn primary" id="hint">✦ Hint</button></div>
+<p class="message" id="message">Swap two neighbouring tiles to match 3 or more.</p>
+<p class="help">HOW TO PLAY: Tap a tile, then tap a neighbouring tile. Match 3 or more of the same gems to score points. Reach the target before your moves run out.</p>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="resultTitle">Level Complete!</h2><p id="resultText"></p><button class="btn primary" id="continue">Continue</button></div></div>
+<script>
+(()=>{
+const N=8, icons=['🍓','💎','🍋','🔮','🍇','⭐'];
+const colors=['#ff6b81','#55c8ff','#ffd166','#b38cff','#a3e635','#ff9f43'];
+let grid=[],selected=null,score=0,moves=25,level=1,target=800,busy=false,ended=false;
+const board=document.getElementById('board'),scoreEl=document.getElementById('score'),movesEl=document.getElementById('moves'),targetEl=document.getElementById('target'),bar=document.getElementById('bar'),message=document.getElementById('message'),overlay=document.getElementById('overlay');
+function rand(){return Math.floor(Math.random()*icons.length)}
+function makeGrid(){grid=Array.from({length:N},()=>Array.from({length:N},rand));let found=findMatches();while(found.length){found.forEach(([r,c])=>grid[r][c]=rand());found=findMatches()}}
+function render(){board.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const b=document.createElement('button');b.className='tile'+(selected&&selected[0]===r&&selected[1]===c?' selected':'');b.textContent=icons[grid[r][c]];b.style.background='linear-gradient(145deg,'+colors[grid[r][c]]+'33,#ffffff08)';b.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1));b.addEventListener('click',()=>tap(r,c));board.appendChild(b)}}
+function update(){scoreEl.textContent=score;movesEl.textContent=moves;targetEl.textContent=target;bar.style.width=Math.min(100,score/target*100)+'%'}
+function adjacent(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1}
+function swap(a,b){const t=grid[a[0]][a[1]];grid[a[0]][a[1]]=grid[b[0]][b[1]];grid[b[0]][b[1]]=t}
+function findMatches(){const set=new Map();for(let r=0;r<N;r++)for(let c=0;c<N;c++){let len=1;while(c+len<N&&grid[r][c+len]===grid[r][c])len++;if(len>=3)for(let k=0;k<len;k++)set.set(r+','+(c+k),[r,c+k]);let v=1;while(r+v<N&&grid[r+v][c]===grid[r][c])v++;if(v>=3)for(let k=0;k<v;k++)set.set((r+k)+','+c,[r+k,c])}return [...set.values()]}
+async function resolve(){let matches=findMatches();while(matches.length){score+=matches.length*10;matches.forEach(([r,c])=>grid[r][c]=-1);render();update();await wait(130);for(let c=0;c<N;c++){let vals=[];for(let r=N-1;r>=0;r--)if(grid[r][c]!==-1)vals.push(grid[r][c]);while(vals.length<N)vals.push(rand());for(let r=N-1,i=0;r>=0;r--,i++)grid[r][c]=vals[i]}render();await wait(100);matches=findMatches()} }
+function wait(ms){return new Promise(ok=>setTimeout(ok,ms))}
+async function tap(r,c){if(busy||ended)return;if(!selected){selected=[r,c];render();return}const old=selected;selected=null;if(old[0]===r&&old[1]===c){render();return}if(!adjacent(old,[r,c])){selected=[r,c];render();return}busy=true;swap(old,[r,c]);render();if(!findMatches().length){await wait(120);swap(old,[r,c]);message.textContent='No match. Try another swap.'}else{moves--;message.textContent='Nice match!';await resolve();update();if(score>=target){finish(true);busy=false;return}if(moves<=0){finish(false);busy=false;return}}update();busy=false}
+function finish(win){ended=true;document.getElementById('resultTitle').textContent=win?'Level Complete!':'Game Over';document.getElementById('resultText').textContent=win?'You reached '+score+' points. Ready for the next level?':'You scored '+score+'. Reach '+target+' points to complete the level.';document.getElementById('continue').textContent=win?'Next Level':'Try Again';overlay.style.display='grid'}
+function reset(){score=0;moves=25;target=800+(level-1)*300;selected=null;busy=false;ended=false;message.textContent='Swap two neighbouring tiles to match 3 or more.';makeGrid();update();render()}
+document.getElementById('restart').onclick=()=>{level=1;reset()};
+document.getElementById('continue').onclick=()=>{overlay.style.display='none';if(ended&&score>=target)level++;reset()};
+document.getElementById('hint').onclick=()=>{if(busy||ended)return;for(let r=0;r<N;r++)for(let c=0;c<N;c++){for(const [dr,dc] of [[1,0],[0,1]]){let nr=r+dr,nc=c+dc;if(nr<N&&nc<N){swap([r,c],[nr,nc]);let ok=findMatches().length>0;swap([r,c],[nr,nc]);if(ok){selected=[r,c];render();message.textContent='Try the highlighted tile and its neighbour.';return}}}}message.textContent='No easy match found. Restart the board.'};
+makeGrid();update();render();
+})();
+</script>
+</body>
+</html>
