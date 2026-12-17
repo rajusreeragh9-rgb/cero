@@ -1,4 +1,4 @@
-# CERO — procedural character blockout
+# CERO — improved semi-realistic character prototype
 # Run in Blender: Scripting workspace > Open > Run Script.
 # Creates a 1.80 m stylized, Android-friendly character and exports assets/cero_prototype.glb
 import bpy
@@ -31,7 +31,7 @@ beard = mat("Cero | dark facial hair", (0.025, 0.016, 0.012))
 eyes = mat("Cero | dark eyes", (0.018, 0.012, 0.009))
 white = mat("Cero | eye highlights", (0.82, 0.72, 0.58))
 
-def uv(name, loc, scale, material, segments=24, rings=16):
+def uv(name, loc, scale, material, segments=40, rings=28):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=segments, ring_count=rings, location=loc)
     o = bpy.context.object
     o.name = name
@@ -78,8 +78,8 @@ for side, label in [(-1,"L"),(1,"R")]:
 
 # Pelvis and torso, athletic but proportionate
 uv("Pelvis",(0,0,0.94),(0.205,0.125,0.16),jeans)
-uv("Shirt torso",(0,0,1.24),(0.265,0.145,0.31),shirt)
-uv("Chest",(0,-0.008,1.43),(0.275,0.15,0.16),shirt)
+uv("Shirt torso",(0,0,1.24),(0.238,0.132,0.295),shirt,48,32)
+uv("Chest",(0,-0.006,1.425),(0.252,0.138,0.135),shirt,48,32)
 uv("Shoulder_L",(-0.29,0,1.43),(0.12,0.13,0.13),shirt)
 uv("Shoulder_R",(0.29,0,1.43),(0.12,0.13,0.13),shirt)
 
@@ -100,12 +100,12 @@ for side,label in [(-1,"L"),(1,"R")]:
 
 # Neck and head
 capsule_between("Neck",(0,0,1.48),(0,0,1.59),0.072,skin)
-uv("Head",(0,-0.005,1.675),(0.115,0.105,0.145),skin,32,24)
+uv("Head",(0,-0.005,1.675),(0.119,0.108,0.151),skin,48,32)
 # Ears
 for side in (-1,1): uv("Ear",(side*0.116,-0.005,1.67),(0.025,0.035,0.045),skin)
 # Hair cap + simple swept hair mass
-uv("Hair cap",(0,0.004,1.785),(0.119,0.111,0.065),hair,32,16)
-uv("Hair fringe",(0,-0.088,1.758),(0.105,0.035,0.035),hair)
+uv("Hair cap",(0,0.004,1.786),(0.122,0.113,0.067),hair,48,28)
+uv("Hair fringe",(0,-0.091,1.758),(0.108,0.032,0.032),hair,40,24)
 # Eyes and brows on front (-Y)
 for side in (-1,1):
     uv("Eye white",(side*0.043,-0.101,1.695),(0.019,0.009,0.012),white,16,10)
@@ -115,7 +115,32 @@ for side in (-1,1):
 uv("Nose",(0,-0.119,1.675),(0.018,0.025,0.032),skin)
 uv("Moustache_L",(-0.018,-0.111,1.642),(0.025,0.012,0.009),beard)
 uv("Moustache_R",(0.018,-0.111,1.642),(0.025,0.012,0.009),beard)
-uv("Short beard",(0,-0.086,1.615),(0.067,0.035,0.035),beard)
+uv("Short beard",(0,-0.091,1.615),(0.071,0.029,0.038),beard,40,24)
+
+
+# More natural facial definition, shirt construction and hands
+# Subtle jaw/chin and cheek forms help avoid the round toy-like face.
+uv("Jaw definition",(0,-0.055,1.625),(0.083,0.073,0.066),skin,40,28)
+for side in (-1,1):
+    uv("Cheek",(side*0.066,-0.074,1.655),(0.035,0.035,0.035),skin,32,20)
+    # upper eyelid/brow ridge
+    capsule_between("Upper eyelid",(side*0.025,-0.108,1.704),(side*0.061,-0.106,1.704),0.006,skin,12)
+# Nose bridge and natural mouth/lower lip
+capsule_between("Nose bridge",(0,-0.104,1.694),(0,-0.128,1.665),0.012,skin,16)
+uv("Lower lip",(0,-0.113,1.631),(0.027,0.008,0.007),beard,24,12)
+# Shirt collar and two chest pockets
+for side in (-1,1):
+    cube("Chest pocket",(side*0.145,-0.137,1.365),(0.065,0.012,0.075),shirt_light,0.009)
+    cube("Pocket flap",(side*0.145,-0.146,1.405),(0.069,0.009,0.018),shirt,0.004)
+# Small seams on jeans and shirt sleeves
+for side in (-1,1):
+    capsule_between("Jeans outer seam",(side*0.205,-0.012,0.20),(side*0.205,-0.012,0.86),0.004,shirt_light,8)
+# Fingers: four fingers and a thumb per hand, kept low-poly for mobile use.
+for side,label in [(-1,"L"),(1,"R")]:
+    for i in range(4):
+        fx=side*(0.382 + i*0.014)
+        capsule_between("Finger_"+label+"_"+str(i),(fx,-0.045,0.925),(fx,-0.052,0.875),0.009,skin,10)
+    capsule_between("Thumb_"+label,(side*0.365,-0.035,0.945),(side*0.345,-0.055,0.905),0.012,skin,10)
 
 # Small shirt hem and belt detail
 cube("Belt",(0,-0.128,1.015),(0.37,0.018,0.035),shoe,0.008)
@@ -160,4 +185,4 @@ os.makedirs(export_dir, exist_ok=True)
 export_path = os.path.join(export_dir, "cero_prototype.glb")
 bpy.ops.export_scene.gltf(filepath=export_path, export_format='GLB', use_selection=True)
 print("CERO prototype exported:", export_path)
-print("NOTE: This is a stylized blockout, not a final likeness-accurate face or production rig.")
+print("CERO improved semi-realistic prototype exported. This is still a procedural model; photo-accurate likeness and animation rig are separate next steps.")
