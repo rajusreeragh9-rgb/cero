@@ -179,10 +179,22 @@ bpy.context.view_layer.objects.active=bpy.context.selected_objects[0] if bpy.con
 
 # Export character only to project assets folder
 import os
-blend_dir = bpy.path.abspath("//")
-export_dir = os.path.join(blend_dir, "assets")
+# Resolve the repository root from this script's saved location.
+# Blender Text Editor execution does not reliably define __file__.
+text_block = bpy.data.texts.get("create_cero_character.py")
+script_path = bpy.path.abspath(text_block.filepath) if text_block and text_block.filepath else ""
+if script_path and os.path.isfile(script_path):
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(script_path)))
+elif bpy.data.filepath:
+    # If the .blend is saved inside the repo's blender folder, use its parent.
+    blend_folder = os.path.dirname(os.path.abspath(bpy.data.filepath))
+    repo_root = os.path.dirname(blend_folder) if os.path.basename(blend_folder).lower() == "blender" else blend_folder
+else:
+    raise RuntimeError("Save the .blend file inside the cero repository first, or open blender/create_cero_character.py from the repository.")
+
+export_dir = os.path.join(repo_root, "assets")
 os.makedirs(export_dir, exist_ok=True)
 export_path = os.path.join(export_dir, "cero_prototype.glb")
 bpy.ops.export_scene.gltf(filepath=export_path, export_format='GLB', use_selection=True)
 print("CERO prototype exported:", export_path)
-print("CERO improved semi-realistic prototype exported. This is still a procedural model; photo-accurate likeness and animation rig are separate next steps.")
+print("CERO improved procedural prototype exported. Photo-accurate likeness and a production animation rig are separate next steps.")
