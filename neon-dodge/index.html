@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Neon Dodge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;display:flex;min-height:100svh;align-items:center;justify-content:center;padding:16px}
+.wrap{width:min(100%,420px);text-align:center}.top{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px}.title{font-size:24px;font-weight:800;letter-spacing:2px;color:#62e7ff}.score{font-size:16px;color:#c8d4ed}
+canvas{display:block;width:100%;height:auto;aspect-ratio:360/560;background:linear-gradient(#101c32,#080d18);border:1px solid #263b5e;border-radius:16px;box-shadow:0 0 30px #00c8ff20;touch-action:none}
+p{color:#aab8d2;font-size:13px;line-height:1.5}.controls{display:flex;gap:12px;margin-top:12px}.controls button,.action{flex:1;border:1px solid #31527d;border-radius:12px;background:#142641;color:white;padding:14px;font-size:18px;font-weight:bold}.action{background:#087f9b;border:0;margin-top:8px;font-size:15px}.controls button:active,.action:active{transform:scale(.98)}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div class="title">NEON DODGE</div><div class="score">SCORE: <b id="score">0</b></div></div>
+<canvas id="game" width="360" height="560" aria-label="Neon Dodge game"></canvas>
+<p>Move left and right. Avoid the falling red blocks. Use arrow keys or the buttons.</p>
+<div class="controls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div>
+<button class="action" id="start">START GAME</button>
+</main>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),startBtn=document.getElementById('start');
+let player={x:160,y:500,w:38,h:38},blocks=[],score=0,running=false,over=false,left=false,right=false,last=0,spawn=0,speed=2.6;
+function reset(){player.x=161;blocks=[];score=0;spawn=0;speed=2.6;over=false;running=true;scoreEl.textContent='0';startBtn.textContent='RESTART';last=performance.now();requestAnimationFrame(loop)}
+function draw(){ctx.clearRect(0,0,360,560);ctx.strokeStyle='#172b48';ctx.lineWidth=1;for(let x=0;x<360;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,560);ctx.stroke()}for(let y=0;y<560;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(360,y);ctx.stroke()}
+ctx.shadowBlur=18;ctx.shadowColor='#43eaff';ctx.fillStyle='#43eaff';ctx.fillRect(player.x,player.y,player.w,player.h);ctx.shadowBlur=0;
+blocks.forEach(b=>{ctx.shadowBlur=14;ctx.shadowColor='#ff4168';ctx.fillStyle='#ff4168';ctx.fillRect(b.x,b.y,b.w,b.h)});ctx.shadowBlur=0;
+if(!running){ctx.fillStyle='#f4f7ff';ctx.textAlign='center';ctx.font='bold 25px Arial';ctx.fillText(over?'GAME OVER':'NEON DODGE',180,245);ctx.font='15px Arial';ctx.fillStyle='#b8c9e6';ctx.fillText(over?'Tap RESTART to try again':'Press START to play',180,278)}}
+function loop(t){if(!running){draw();return}let dt=Math.min((t-last)/16.67,2);last=t;if(left)player.x-=5*dt;if(right)player.x+=5*dt;player.x=Math.max(0,Math.min(360-player.w,player.x));
+spawn+=dt;if(spawn>Math.max(16,42-score*.25)){let w=25+Math.random()*30;blocks.push({x:Math.random()*(360-w),y:-35,w,h:22+Math.random()*20});spawn=0}
+blocks.forEach(b=>b.y+=speed*dt);blocks=blocks.filter(b=>b.y<580);for(const b of blocks){if(player.x<b.x+b.w&&player.x+player.w>b.x&&player.y<b.y+b.h&&player.y+player.h>b.y){running=false;over=true;startBtn.textContent='PLAY AGAIN';break}}
+if(running){score++;scoreEl.textContent=score;speed=2.6+score*.003}draw();if(running)requestAnimationFrame(loop)}
+function hold(id,which){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();which(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>which(false)))}
+hold('left',v=>left=v);hold('right',v=>right=v);window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')left=true;if(e.key==='ArrowRight'||e.key==='d')right=true});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')left=false;if(e.key==='ArrowRight'||e.key==='d')right=false});startBtn.addEventListener('click',reset);draw();
+</script></body></html>
