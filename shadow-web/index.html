@@ -24,5 +24,5 @@ return '<rect width="960" height="540" fill="url(#sky)"/><circle cx="720" cy="95
 function render(){let s=scenes[current];$('scene').innerHTML=art(s.art);$('loc').textContent=s.loc;$('speaker').textContent=s.speaker;$('line').textContent=s.line;$('choices').replaceChildren();s.choices.forEach(([label,to])=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(to==='power')inventory=true;if(to==='s0')inventory=false;current=to;render()};$('choices').append(b)});$('status').textContent='അധ്യായം 1 · '+(inventory?'കൈവശം: മോതിരം':'കൈവശം: ഒന്നുമില്ല')}
 $('save').onclick=()=>{try{localStorage.setItem('shadow-save',JSON.stringify({current,inventory}));$('status').textContent='ഈ ബ്രൗസറിൽ ഗെയിം സേവ് ചെയ്തു.'}catch(e){$('status').textContent='ബ്രൗസർ സംഭരണം ലഭ്യമല്ല.'}};
 $('load').onclick=()=>{try{let v=JSON.parse(localStorage.getItem('shadow-save'));if(!v||!scenes[v.current])throw 0;current=v.current;inventory=!!v.inventory;render()}catch(e){$('status').textContent='സേവ് ചെയ്ത ഗെയിം ഇല്ല.'}};
-$('restart').onclick=()=>{current='start';inventory=false;render()};render();
+$('restart').onclick=()=>{current='s0';inventory=false;render()};render();
 </script></html>
